@@ -8,7 +8,7 @@ const opts = Object.fromEntries(args.filter(a => a.startsWith('--')).map(a => { 
 const which = args.slice(1).filter(a => !a.startsWith('--'));
 const rules = opts.rules ? Object.assign({}, X.KOV_RULES, JSON.parse(opts.rules)) : X.KOV_RULES;
 const show = +(opts.show || 12);
-for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json') && !f.endsWith('_st.json')).sort()) {
+for (const f of fs.readdirSync(dir).filter(f => /^(kov|ep)\d{4}\.json$/.test(f)).sort()) {
   const id = f.replace('.json', '');
   if (which.length && !which.includes(id)) continue;
   const raw = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));

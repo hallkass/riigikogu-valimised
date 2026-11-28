@@ -47,7 +47,7 @@
   function frzRerender() { if (page === 'kov') rerenderKovKeepFocus(); else if (page === 'ep') rerenderEpKeepFocus(); }
 
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-vktab],[data-vkzp],[data-vkunit],[data-vkd],[data-vkl],[data-kc],[data-vkov],[data-vadj],[data-vadjreset],[data-vstep],[data-vsnaps],[data-vsnapsave],[data-vsnapopen],[data-vsnapdl],[data-vsnapdel],[data-vsnapimport],[data-vsnapgo],[data-vclose],[data-vetab],[data-velist],[data-ec],[data-vep],[data-vhf],[data-vhnk],[data-vhpk],[data-vhist],[data-vhunlink],[data-vhlinkadd],[data-vhlinkdel],[data-vhctxall],[data-vhopen],[data-vopen],[data-vnew],[data-vudl],[data-vudel],[data-vdlfile],[data-vedit]');
+    var t = ev.target.closest('[data-vktab],[data-vkzp],[data-vkunit],[data-vkd],[data-vkl],[data-kc],[data-vkov],[data-vadj],[data-vadjreset],[data-vstep],[data-vsnaps],[data-vsnapsave],[data-vsnapopen],[data-vsnapdl],[data-vsnapdel],[data-vsnapimport],[data-vsnapgo],[data-vclose],[data-vetab],[data-velist],[data-ec],[data-vep],[data-vhf],[data-vhnk],[data-vhpk],[data-vhist],[data-vhunlink],[data-vhlinkadd],[data-vhlinkdel],[data-vhctxall],[data-vhopen],[data-vopen],[data-vnew],[data-vudl],[data-vudel],[data-vdlfile],[data-vedit],[data-ftab],[data-fy],[data-fp],[data-fel],[data-fent],[data-fdon],[data-ffee]');
     // järjestuse lukk vabaneb klõpsuga mujal
     if (FREEZE.size) {
       var inside = ev.target.closest('[data-vfrz]'), key = inside && inside.dataset.vfrz;
@@ -112,6 +112,20 @@
     if (ds.vhlinkadd || ds.vhlinkdel) { var kl = HS.nk + '|' + HS.pk; HSEL[kl] = HSEL[kl] || {}; var ls = HSEL[kl].links || []; if (ds.vhlinkadd) { if (ls.indexOf(ds.vhlinkadd) < 0) ls.push(ds.vhlinkadd); } else ls = ls.filter(function (x) { return x !== ds.vhlinkdel; }); HSEL[kl].links = ls; hsave(); byId('hxperson').innerHTML = hxPersonHTML(); return; }
     if (ds.vhctxall) { var dts = Array.prototype.slice.call(document.querySelectorAll('#hxperson details.hctx')); var anyClosed = dts.some(function (x) { return !x.open; }); dts.forEach(function (x) { x.open = anyClosed; }); return; }
     if (ds.vhopen) { var pp = ds.vhopen.split('|'); hxOpenInModel(+pp[0], +pp[1]); return; }
+    // rahastamine
+    if (ds.ftab) { FS.tab = ds.ftab; setHash(finHash()); renderFin(); return; }
+    if (ds.fy !== undefined) { FS.year = +ds.fy || 0; renderFin(); return; }
+    if (ds.fp !== undefined) { FS.party = ds.fp === '' ? null : +ds.fp; renderFin(); if (FS.party != null) setTimeout(function () { var z = byId('finParty'); if (z) z.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 20); return; }
+    if (ds.fel !== undefined) { FS.el = +ds.fel; FS.ent = null; renderFin(); return; }
+    if (ds.fent !== undefined) { FS.ent = ds.fent === '' ? null : +ds.fent; renderFin(); if (FS.ent != null) setTimeout(function () { var z = byId('finEnt'); if (z) z.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 20); return; }
+    if (ds.fdon !== undefined) {
+      FS.donor = ds.fdon || null;
+      if (FS.donor && FS.tab !== 'annetajad') { FS.tab = 'annetajad'; setHash(finHash()); }
+      if (page !== 'fin') go('fin', 'annetajad'); else renderFin();
+      if (FS.donor) setTimeout(function () { var z = byId('finDonorSec'); if (z) z.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
+      return;
+    }
+    if (ds.ffee !== undefined) { t.disabled = true; finFetch('fee', 'erjk_fee.json').then(function () { if (page === 'cand') { var hp = byId('hxperson'); if (hp) hp.innerHTML = hxPersonHTML(); } }); return; }
     // valimised
     if (ds.vopen) { openElection(ds.vopen); return; }
     if (ds.vnew !== undefined) { createElection(); return; }
@@ -149,11 +163,13 @@
       epCalc();
     } else if (t.id === 'kovQ') { KS.q = t.value; var box = byId('kovUnitsBox'); if (box) box.innerHTML = kovUnitsRowsHTML(KS.E, C.norm(KS.q), KS.county); }
     else if (t.id === 'hxq') hxSearch(t.value);
+    else if (t.id === 'finQ') { FS.q = t.value; var fl = byId('finDonList'); if (fl && FIN.don) fl.innerHTML = finDonListHTML(); }
   });
   document.addEventListener('change', function (ev) {
     var t = ev.target;
     if (t.matches('[data-vsel]')) { pushHash(SLUG[t.dataset.vsel] + '/' + t.value); return; }
     if (t.id === 'kovUnitSel') { if (t.value) { var u = KS.E.unitByCode.get(t.value); KS.tab = 'ov'; KS.unit = u; KS.d = null; pushHash(kovHash()); } return; }
+    if (t.id === 'finDY' || t.id === 'finDP') { if (t.id === 'finDY') FS.dyear = +t.value; else FS.dparty = +t.value; var fl = byId('finDonList'); if (fl && FIN.don) fl.innerHTML = finDonListHTML(); return; }
     if (t.id === 'kovCounty') { KS.county = t.value; var box = byId('kovUnitsBox'); if (box) box.innerHTML = kovUnitsRowsHTML(KS.E, C.norm(KS.q), KS.county); return; }
     if (t.matches('select[data-vhsel]')) { var k2 = HS.nk + '|' + (HS.pk || '-'); HSEL[k2] = HSEL[k2] || {}; HSEL[k2][selKey(+t.dataset.vhsel)] = +t.value; hsave(); byId('hxperson').innerHTML = hxPersonHTML(); return; }
     if (t.matches('input[data-kv]')) { var c = KS.E.cands[+t.dataset.kv]; if (c && String(c.votes) !== t.value) t.value = c.votes; return; }
@@ -226,6 +242,7 @@
   window.VM = {
     page: function () { return page; },
     editOn: editOn,
+    fillFin: fillFin,
     setHash: setHash,
     go: go,
     openHistory: openHistory,

@@ -310,6 +310,11 @@
         h += '</ul></div>';
       }
     }
+    h += '<div id="hxfin"></div>';
+    setTimeout(function () {
+      var nks = [g.nk].concat(person ? person.alias.map(function (x) { return x.nk; }) : []);
+      fillFin('hxfin', g.name, '', true, Array.from(new Set(nks)), person ? person.keys.filter(function (k) { return k.length === 8; }) : []);
+    }, 0);
     return h + '</div>';
   }
   function ctxTitle(s, m) { var src = HX.src[s]; return src.label + ', ' + (src.type === 'ep' ? 'kogu Eesti' : m.area); }

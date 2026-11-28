@@ -27,8 +27,8 @@
   function rkApp() { return window.RKApp || null; }
 
   // ---------- lehed ja aadressiriba
-  var PAGES = ['home', 'rk', 'kov', 'ep', 'cand', 'manage'];
-  var SLUG = { home: 'avaleht', rk: 'rk', kov: 'kov', ep: 'ep', cand: 'kandidaadid', manage: 'valimised' };
+  var PAGES = ['home', 'rk', 'kov', 'ep', 'cand', 'fin', 'manage'];
+  var SLUG = { home: 'avaleht', rk: 'rk', kov: 'kov', ep: 'ep', cand: 'kandidaadid', fin: 'rahastamine', manage: 'valimised' };
   var RK_TABS = ['haaled', 'syvavaade', 'ehaaled', 'liikmed', 'jaotus', 'asendusliikmed', 'kontroll', 'reeglid'];
   function parseHash() {
     var h = (location.hash || '').replace(/^#/, ''), parts;
@@ -58,7 +58,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.snav a'), function (a) {
       if (a.dataset.vpage === p) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    document.title = (p === 'home' ? 'Eesti valimiste mudel' : (p === 'cand' ? 'Kandidaadid' : p === 'manage' ? 'Valimised' : TYPES[p].long) + ' · valimiste mudel');
+    document.title = (p === 'home' ? 'Eesti valimiste mudel' : (p === 'cand' ? 'Kandidaadid' : p === 'fin' ? 'Erakondade rahastamine' : p === 'manage' ? 'Valimised' : TYPES[p].long) + ' · valimiste mudel');
   }
   var shownPage = null;
   function onRoute() {
@@ -71,6 +71,7 @@
     else if (p === 'kov') kovRoute(route.parts);
     else if (p === 'ep') epRoute(route.parts);
     else if (p === 'cand') histRoute(route.parts);
+    else if (p === 'fin') finRoute(route.parts);
     else if (p === 'manage') renderManage();
     if (changed) window.scrollTo(0, 0);
   }

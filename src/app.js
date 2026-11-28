@@ -1387,9 +1387,10 @@
     if (seatedNow.has(nr)) h += '<div><button type="button" class="btn btn-sm" data-leave="' + nr + '">Lahkub Riigikogust (volitused peatuvad või lõpevad)</button></div>';
     else if (sim.gone.has(nr)) h += '<div><button type="button" class="btn btn-sm" data-unleave="' + nr + '">Tühista lahkumine või loobumine</button></div>';
     else if (c.party && res.qualifies.get(c.party) && !c.elected && !c.out) h += '<div><button type="button" class="btn btn-sm" data-leave="' + nr + '">Loobub asendusliikme kohast</button></div>';
-    h += '</div></div><div class="dlg-f">' + (hasDetail() && DET.cand[nr] ? '<button type="button" class="btn" data-zc="' + nr + '">Hääled jaoskonniti</button>' : '') + (HIST ? '<button type="button" class="btn" data-hist="' + nr + '">Kandideerimise ajalugu</button>' : '') + (editOn() ? '<button type="button" class="btn" data-jump="' + nr + '">Muuda hääli</button>' : '') + '<button type="button" class="btn btn-primary" data-close>Valmis</button></div></div>';
+    h += '</div><div id="finBoxRk"></div></div><div class="dlg-f">' + (hasDetail() && DET.cand[nr] ? '<button type="button" class="btn" data-zc="' + nr + '">Hääled jaoskonniti</button>' : '') + (HIST ? '<button type="button" class="btn" data-hist="' + nr + '">Kandideerimise ajalugu</button>' : '') + (editOn() ? '<button type="button" class="btn" data-jump="' + nr + '">Muuda hääli</button>' : '') + '<button type="button" class="btn btn-primary" data-close>Valmis</button></div></div>';
     dlg.innerHTML = h;
     if (!dlg.open) { try { dlg.showModal(); } catch (err) { dlg.setAttribute('open', ''); } }
+    if (window.VM && VM.fillFin) VM.fillFin('finBoxRk', c.name, birthOf(nr));
   }
   function refreshDialog() {
     var dlg = byId('candDlg');
