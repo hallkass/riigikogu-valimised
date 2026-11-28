@@ -246,6 +246,7 @@
     page: function () { return page; },
     editOn: editOn,
     fillFin: fillFin,
+    fillMemb: fillMemb,
     setHash: setHash,
     go: go,
     openHistory: openHistory,

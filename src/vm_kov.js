@@ -412,10 +412,11 @@
       if (k2 >= 0 || k3 >= 0) h += '<p class="small">Asendusliikmena: ' + (k2 >= 0 ? '<b>' + (k2 + 1) + '.</b> ringkonna nr ' + c.d + ' nimekirjas' : '') + (k3 >= 0 ? (k2 >= 0 ? '; ' : '') + '<b>' + (k3 + 1) + '.</b> ülelinnalises nimekirjas' : '') + '.</p>';
       else if (L.kind !== 'I' && !r.lists.get(c.list).q) h += '<p class="small muted">Nimekiri jäi alla 5% künnise: asendusliikmeid ei registreerita.</p>';
     }
-    h += '<div id="finBox"></div><div id="kStations"></div>';
+    h += '<div id="membBox"></div><div id="finBox"></div><div id="kStations"></div>';
     h += '</div><div class="dlg-f"><button type="button" class="btn" data-vhist="' + esc(c.name) + '" data-vhistb="' + (c.birth || '') + '">Kandideerimise ajalugu</button><button type="button" class="btn btn-primary" data-vclose>Valmis</button></div></div>';
     dlg.innerHTML = h;
     openDlg(dlg);
+    fillMemb('membBox', c.name, c.birth, E.user ? null : { eid: E.eid, i: ci, label: 'Valimiste ajal' });
     fillFin('finBox', c.name, c.birth);
     loadStations(E).then(function (st) {
       var box = byId('kStations'); if (!box || !st || !st.units) return;

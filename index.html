@@ -456,6 +456,8 @@ body:not(.edit-on) .edit-only { display: none !important; }
 .finpp { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; margin-right: 8px; }
 .finpp .sw { width: 9px; height: 9px; }
 .finperson { border-top: 1px solid var(--rule); padding-top: 10px; display: grid; gap: 6px; }
+.finperson p { margin: 0; }
+.htable .finpp { margin-right: 0; }
 .finlist { margin: 0; padding-left: 1.2em; display: grid; gap: 2px; }
 .finkpis { margin: 12px 0 14px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); border-top: 0; padding-top: 0; }
 .finsrc { margin-top: 18px; }
@@ -797,12 +799,12 @@ button[disabled] { opacity: .5; cursor: default; }
     [/sotsiaaldemokraat/, 'SDE', '#e10600'], [/moodukad/, 'Mõõdukad', '#e8504f'],
     [/isamaa/, 'Isamaa', '#009de0'], [/rahvaliit/, 'Rahvaliit', '#7c9a2e'], [/maarahva/, 'Maarahvaerakond', '#7c9a2e'],
     [/koonderakond/, 'Koonderakond', '#b5651d'], [/rohelised/, 'Rohelised', '#8db751'], [/vabaerakond/, 'Vabaerakond', '#4f7f73'],
-    [/parempoolsed/, 'Parempoolsed', '#fa6100'], [/vasak/, 'Vasakpartei', '#ff7c80'],
+    [/parempoolsed/, 'Parempoolsed', '#fa6100'], [/vasakliit/, 'Vasakliit', '#ff7c80'], [/vasak/, 'Vasakpartei', '#ff7c80'],
     [/vene|meie kodu on eestimaa|uhendatud rahvapartei|venelaste/, '', '#8e6bbf'], [/kristlik/, 'Kristlikud', '#a0522d'],
     [/iseseisvuspartei/, 'Iseseisvuspartei', '#5b6573'], [/soltumatuse/, 'ERSP', '#2f5597'], [/kindel kodu/, 'Kindel Kodu', '#b08d57'],
     [/rahvarinne/, 'Rahvarinne', '#4caf50'], [/kuningriiklased|rojalist/, 'Rojalistid', '#c9a0dc'], [/eesti kodanik/, 'Eesti Kodanik', '#7f6000'],
-    [/tulevikueesti|arengupartei/, 'Arengupartei', '#d4a017'], [/koos organisatsioon|^koos$/, 'KOOS', '#5c4d7d'],
-    [/rahvuslased ja konservatiivid/, 'ERK', '#7a5230'], [/elurikkuse/, 'Elurikkus', '#3f8f5f']
+    [/tulevikueesti|arengupartei/, 'Arengupartei', '#d4a017'], [/koos organisatsioon|^koos$|^koos erakond/, 'KOOS', '#5c4d7d'],
+    [/rahvuslased ja konservatiivid/, 'ERK', '#7a5230'], [/elurikkuse/, 'Elurikkus', '#3f8f5f'], [/rahva uhtsuse/, 'Rahva Ühtsus', '#8a7a3d']
   ];
   var HFALLBACK = ['#6b8fb3', '#b36b8f', '#8fb36b', '#b3956b', '#6bb3a6', '#9a6bb3', '#b3b36b', '#6b6bb3'];
   var ALLIANCE = ['#5f8fa8', '#a8795f', '#7f9f5a', '#9a6f9f', '#5fa89a', '#a89a5f', '#6f7fae', '#ae6f7f', '#4f9a6f', '#9a8a6f'];
@@ -2336,10 +2338,11 @@ button[disabled] { opacity: .5; cursor: default; }
       if (k2 >= 0 || k3 >= 0) h += '<p class="small">Asendusliikmena: ' + (k2 >= 0 ? '<b>' + (k2 + 1) + '.</b> ringkonna nr ' + c.d + ' nimekirjas' : '') + (k3 >= 0 ? (k2 >= 0 ? '; ' : '') + '<b>' + (k3 + 1) + '.</b> ülelinnalises nimekirjas' : '') + '.</p>';
       else if (L.kind !== 'I' && !r.lists.get(c.list).q) h += '<p class="small muted">Nimekiri jäi alla 5% künnise: asendusliikmeid ei registreerita.</p>';
     }
-    h += '<div id="finBox"></div><div id="kStations"></div>';
+    h += '<div id="membBox"></div><div id="finBox"></div><div id="kStations"></div>';
     h += '</div><div class="dlg-f"><button type="button" class="btn" data-vhist="' + esc(c.name) + '" data-vhistb="' + (c.birth || '') + '">Kandideerimise ajalugu</button><button type="button" class="btn btn-primary" data-vclose>Valmis</button></div></div>';
     dlg.innerHTML = h;
     openDlg(dlg);
+    fillMemb('membBox', c.name, c.birth, E.user ? null : { eid: E.eid, i: ci, label: 'Valimiste ajal' });
     fillFin('finBox', c.name, c.birth);
     loadStations(E).then(function (st) {
       var box = byId('kStations'); if (!box || !st || !st.units) return;
@@ -2625,9 +2628,10 @@ button[disabled] { opacity: .5; cursor: default; }
         return '<tr><td>' + esc(A.name) + (A.county ? ' <span class="muted">' + esc(A.county) + '</span>' : '') + '</td><td class="num">' + nf0.format(o.v) + '</td><td class="num">' + pct1(tot ? o.v / tot : 0) + '</td><td class="num">' + pct1(at && at.tot[o.a] ? o.v / at.tot[o.a] : 0) + '</td></tr>';
       }).join('') + '</tbody></table></div></div>';
     }
-    h += '<div id="finBox"></div></div><div class="dlg-f"><button type="button" class="btn" data-vhist="' + esc(c.name) + '" data-vhistb="' + (c.birth || '') + '">Kandideerimise ajalugu</button><button type="button" class="btn btn-primary" data-vclose>Valmis</button></div></div>';
+    h += '<div id="membBox"></div><div id="finBox"></div></div><div class="dlg-f"><button type="button" class="btn" data-vhist="' + esc(c.name) + '" data-vhistb="' + (c.birth || '') + '">Kandideerimise ajalugu</button><button type="button" class="btn btn-primary" data-vclose>Valmis</button></div></div>';
     dlg.innerHTML = h;
     openDlg(dlg);
+    fillMemb('membBox', c.name, c.birth, E.user ? null : { eid: E.eid, i: ci, label: 'Valimiste ajal' });
     fillFin('finBox', c.name, c.birth);
   }
   // ===================================================================
@@ -2906,8 +2910,9 @@ button[disabled] { opacity: .5; cursor: default; }
     if (rows.some(function (x) { return x.alias; })) notes.push('Osa kandideerimisi on teise nimekujuga, kuid sama sünniajaga; nende juures on näidatud tollane nimi.');
     if (notes.length) h += '<p class="small muted hnote">' + notes.join(' ') + '</p>';
     h += '<div class="hctxbar"><button type="button" class="link small" data-vhctxall="1">Ava või sulge kõigi valimiste võrdlus</button></div>';
-    h += '<div class="scroll-x"><table class="tbl htable"><thead><tr><th>Valimised</th><th>Nimekiri</th><th>Piirkond</th><th class="num" title="Koht nimekirjas (Riigikogu: ringkonna / üleriigilises; Tallinn: ringkonna / ülelinnalises)">Koht nimek.</th><th class="num">Hääli</th><th class="num" title="Koht oma nimekirja kandidaatide seas samas ringkonnas häälte arvult">Häälte arvult</th><th class="num" title="Osakaal oma nimekirja häältest ringkonnas (EP: nimekirja häältest)">% nimekirjast</th><th class="num" title="Osakaal ringkonna kehtivatest häältest (EP: kõigist häältest)">% ringkonnast</th><th class="num" title="Riigikogu: erakonna häältest üle Eesti; kohalikud: nimekirja häältest omavalitsuses">% nimekirjast kokku</th><th class="num" title="Riigikogu: kõigist häältest Eestis; kohalikud: omavalitsuse häältest">% kõigist</th><th>Tulemus</th></tr></thead><tbody>';
-    if (!rows.length) h += '<tr><td colspan="11" class="muted">Valitud liigi valimistel see kandidaat ei kandideerinud.</td></tr>';
+    if (!MEMB.el && !MEMB.wait.el && !MEMB.err.el) membFetch('el').then(function () { if (page === 'cand') { var hp = byId('hxperson'); if (hp && HS.nk) hp.innerHTML = hxPersonHTML(); } }, function () {});
+    h += '<div class="scroll-x"><table class="tbl htable"><thead><tr><th>Valimised</th><th>Nimekiri</th><th title="Erakondlik kuuluvus kandideerimise ajal (valimiste kandidaatide andmetest; – = andmed puuduvad)">Erakonna liige</th><th>Piirkond</th><th class="num" title="Koht nimekirjas (Riigikogu: ringkonna / üleriigilises; Tallinn: ringkonna / ülelinnalises)">Koht nimek.</th><th class="num">Hääli</th><th class="num" title="Koht oma nimekirja kandidaatide seas samas ringkonnas häälte arvult">Häälte arvult</th><th class="num" title="Osakaal oma nimekirja häältest ringkonnas (EP: nimekirja häältest)">% nimekirjast</th><th class="num" title="Osakaal ringkonna kehtivatest häältest (EP: kõigist häältest)">% ringkonnast</th><th class="num" title="Riigikogu: erakonna häältest üle Eesti; kohalikud: nimekirja häältest omavalitsuses">% nimekirjast kokku</th><th class="num" title="Riigikogu: kõigist häältest Eestis; kohalikud: omavalitsuse häältest">% kõigist</th><th>Tulemus</th></tr></thead><tbody>';
+    if (!rows.length) h += '<tr><td colspan="12" class="muted">Valitud liigi valimistel see kandidaat ei kandideerinud.</td></tr>';
     rows.forEach(function (row) {
       var src = HX.src[row.s], selHTML = '';
       if (!row.fixed) {
@@ -2918,16 +2923,16 @@ button[disabled] { opacity: .5; cursor: default; }
         }).join('') + '</select>';
       }
       var tl = '<span class="ttag t-' + src.type + '">' + TYPES[src.type].short + '</span> <b>' + src.year + '</b>';
-      if (!row.x) { h += '<tr class="hrow-empty"><td>' + tl + '</td><td colspan="10">' + selHTML + '</td></tr>'; return; }
+      if (!row.x) { h += '<tr class="hrow-empty"><td>' + tl + '</td><td colspan="11">' + selHTML + '</td></tr>'; return; }
       var m = hxMetrics(row.x);
       var el = m.el ? '<span class="chip chip-el">' + C.glyph(m.el.g, m.color) + esc(m.el.t) + '</span>' : '<span class="small muted">ei osutunud valituks</span>';
       var extra = '';
       if (row.alias) extra = '<span class="tag">nime all ' + esc(m.name) + '</span>';
       else if (!row.fixed && HS.pk !== '*') extra = '<span class="tag">seotud nime järgi</span>';
       var ctl = selHTML ? (row.opts.length > 1 || HS.pk === '*' ? selHTML : '<button type="button" class="link small" data-vhunlink="' + row.s + '">pole see isik</button>') : '';
-      h += '<tr class="hdata"><td>' + tl + '<div><button type="button" class="link small" data-vhopen="' + row.s + '|' + row.x.i + '">ava mudelis</button></div></td><td><div class="pname" style="--pc:' + m.color + '"><span class="sw"></span><span>' + esc(m.list) + '</span></div>' + extra + ctl + '</td><td>' + esc(m.area) + '</td><td class="num">' + m.pos + '</td><td class="num">' + (m.votes != null ? nf0.format(m.votes) + '<span class="bar" style="--pc:' + m.color + '"><i style="width:' + ((m.votes || 0) / mx * 100).toFixed(1) + '%"></i></span>' : '–') + '</td><td class="num">' + (m.rank || '–') + '</td><td class="num">' + pct1(m.sLA) + '</td><td class="num">' + pct1(m.sA) + '</td><td class="num">' + pct1(m.sL) + '</td><td class="num">' + (m.sT != null ? nf2.format(m.sT * 100) + '%' : '–') + '</td><td>' + el + '</td></tr>';
+      h += '<tr class="hdata"><td>' + tl + '<div><button type="button" class="link small" data-vhopen="' + row.s + '|' + row.x.i + '">ava mudelis</button></div></td><td><div class="pname" style="--pc:' + m.color + '"><span class="sw"></span><span>' + esc(m.list) + '</span></div>' + extra + ctl + '</td><td>' + membCellHTML(src.eid, row.x.i) + '</td><td>' + esc(m.area) + '</td><td class="num">' + m.pos + '</td><td class="num">' + (m.votes != null ? nf0.format(m.votes) + '<span class="bar" style="--pc:' + m.color + '"><i style="width:' + ((m.votes || 0) / mx * 100).toFixed(1) + '%"></i></span>' : '–') + '</td><td class="num">' + (m.rank || '–') + '</td><td class="num">' + pct1(m.sLA) + '</td><td class="num">' + pct1(m.sA) + '</td><td class="num">' + pct1(m.sL) + '</td><td class="num">' + (m.sT != null ? nf2.format(m.sT * 100) + '%' : '–') + '</td><td>' + el + '</td></tr>';
       var ck = row.s + '|' + m.ctx, op = HCTX.has(ck);
-      h += '<tr class="hctxrow"><td colspan="11"><details class="hctx" data-vhctx="' + row.s + '|' + row.x.i + '"' + (op ? ' open' : '') + '><summary>' + esc(ctxTitle(row.s, m)) + ': iga nimekirja 7 enim hääli saanut</summary>' + (op ? hxCtxHTML(row.s, row.x.i) : '') + '</details></td></tr>';
+      h += '<tr class="hctxrow"><td colspan="12"><details class="hctx" data-vhctx="' + row.s + '|' + row.x.i + '"' + (op ? ' open' : '') + '><summary>' + esc(ctxTitle(row.s, m)) + ': iga nimekirja 7 enim hääli saanut</summary>' + (op ? hxCtxHTML(row.s, row.x.i) : '') + '</details></td></tr>';
     });
     h += '</tbody></table></div>';
     if (person) {
@@ -2942,10 +2947,11 @@ button[disabled] { opacity: .5; cursor: default; }
         h += '</ul></div>';
       }
     }
-    h += '<div id="hxfin"></div>';
+    h += '<div id="hxmemb"></div><div id="hxfin"></div>';
     setTimeout(function () {
-      var nks = [g.nk].concat(person ? person.alias.map(function (x) { return x.nk; }) : []);
-      fillFin('hxfin', g.name, '', true, Array.from(new Set(nks)), person ? person.keys.filter(function (k) { return k.length === 8; }) : []);
+      var nks = Array.from(new Set([g.nk].concat(person ? person.alias.map(function (x) { return x.nk; }) : []))), bs = person ? person.keys.filter(function (k) { return k.length === 8; }) : [];
+      fillMemb('hxmemb', g.name, '', null, true, nks, bs);
+      fillFin('hxfin', g.name, '', true, nks, bs);
     }, 0);
     return h + '</div>';
   }
@@ -3788,6 +3794,112 @@ button[disabled] { opacity: .5; cursor: default; }
     tip.style.top = Math.max(4, y - tip.offsetHeight - 10) + 'px';
   });
   // ===================================================================
+  // Erakondlik kuuluvus: praegu (Äriregistri erakondade liikmete nimekirjad, uuendatakse iga päev)
+  // ja valimiste ajal (valimiste kandidaatide andmed: RK 2015-2023, EP 2014-2024, KOV 2021-2025)
+  // ===================================================================
+  var MEMB = { cur: null, el: null, wait: {}, err: {} };
+  var MEMB_FILE = { cur: 'members.json', el: 'memb_el.json' };
+  function membFetch(key) {
+    if (MEMB[key]) return Promise.resolve(MEMB[key]);
+    if (MEMB.wait[key]) return MEMB.wait[key];
+    var p = fetch('data/' + MEMB_FILE[key]).then(function (r) { if (!r.ok) throw new Error('Andmefaili laadimine ebaõnnestus (HTTP ' + r.status + ').'); return r.json(); }).then(function (j) {
+      MEMB[key] = key === 'cur' ? membPrep(j) : { pn: j.pn.map(mparty), e: j.e || {} };
+      delete MEMB.wait[key];
+      return MEMB[key];
+    }, function (e) {
+      delete MEMB.wait[key];
+      MEMB.err[key] = location.protocol === 'file:' ? new Error('Erakondliku kuuluvuse andmed loetakse eraldi failist, mida brauser kohalikult avatud lehel ei luba. Ava leht veebiaadressilt.') : e;
+      throw MEMB.err[key];
+    });
+    MEMB.wait[key] = p;
+    return p;
+  }
+  function mparty(name) { var hp = C.hparty('', name); return { name: name, short: hp.short, color: hp.color }; }
+  function membPrep(j) {
+    var M = { fetched: j.fetched || '', since: j.since || '', byB: new Map(), goneByB: new Map() };
+    M.parties = j.parties.map(function (p) { var o = mparty(p[1]); o.code = p[0]; o.n = p[2]; return o; });
+    function put(map, b, o) { var k = String(b); if (!map.has(k)) map.set(k, []); map.get(k).push(o); }
+    j.m.forEach(function (r) { put(M.byB, r[2], { p: r[0], nk: C.hkey(r[1]), joined: r[3], susp: r[4] }); });
+    (j.gone || []).forEach(function (r) { put(M.goneByB, r[2], { p: r[0], nk: C.hkey(r[1]), joined: r[3], seen: r[4], gone: r[5] }); });
+    return M;
+  }
+  // isiku liikmesus nime(de) (hkey) ja sünniaegade (YYYYMMDD) järgi
+  function membPerson(nks, births) {
+    var M = MEMB.cur, out = { cur: [], gone: [] };
+    if (!M) return out;
+    births.forEach(function (b) {
+      (M.byB.get(String(b)) || []).forEach(function (o) { if (nameOk(nks, o.nk) && out.cur.indexOf(o) < 0) out.cur.push(o); });
+      (M.goneByB.get(String(b)) || []).forEach(function (o) { if (nameOk(nks, o.nk) && out.gone.indexOf(o) < 0) out.gone.push(o); });
+    });
+    out.gone.sort(function (a, b) { return a.gone < b.gone ? 1 : -1; });
+    return out;
+  }
+  // kuuluvus valimiste ajal: { p: erakond } või { none: true }; null = andmed puuduvad
+  function membHas(eid) { return !!(MEMB.el && MEMB.el.e[eid]); }
+  function membAt(eid, i) {
+    if (!membHas(eid) || i == null || i < 0) return null;
+    var v = MEMB.el.e[eid][i];
+    if (v == null || v === -2) return null;
+    return v === -1 ? { none: true } : { p: MEMB.el.pn[v] };
+  }
+  function membElList() {
+    if (!MEMB.el) return '';
+    var by = { rk: [], kov: [], ep: [] };
+    Object.keys(MEMB.el.e).forEach(function (k) { var m = /^(rk|kov|ep)(\d{4})$/.exec(k); if (m) by[m[1]].push(+m[2]); });
+    return ['rk', 'kov', 'ep'].filter(function (t) { return by[t].length; }).map(function (t) { return TYPES[t].short + ' ' + by[t].sort().join(', '); }).join('; ');
+  }
+  function isoD(s) { s = String(s || ''); return /^\d{4}-\d\d-\d\d$/.test(s) ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4) : s; }
+  function mchip(p, short) { return '<span class="finpp" style="--pc:' + p.color + '"' + (short ? ' title="' + esc(p.name) + '"' : '') + '><span class="sw"></span>' + esc(short ? p.short : p.name) + '</span>'; }
+  // ajaloo tabeli lahter
+  function membCellHTML(eid, i) {
+    if (!MEMB.el) return '<span class="muted">…</span>';
+    if (!membHas(eid)) return '<span class="muted" title="Selle valimise kohta andmed puuduvad">–</span>';
+    var v = membAt(eid, i);
+    if (!v) return '<span class="muted" title="Kandidaati ei leitud valimiste kandidaatide andmetest">?</span>';
+    return v.none ? '<span class="small muted">ei olnud liige</span>' : mchip(v.p, true);
+  }
+  function membPersonHTML(nks, births, at, full, name) {
+    var M = MEMB.cur, h = '<div class="finperson membperson"><h3 class="fin-h3">Erakondlik kuuluvus</h3>';
+    if (at && membHas(at.eid)) {
+      var v = membAt(at.eid, at.i);
+      h += '<p class="small"><b>' + esc(at.label) + ':</b> ' + (v ? (v.none ? 'ei olnud erakonna liige' : mchip(v.p)) : '<span class="muted">teadmata</span>') + ' <span class="muted">(kandidaatide andmed)</span></p>';
+    }
+    if (!births.length) h += '<p class="small muted">Sünniajata ei saa Äriregistri liikmete nimekirju isikuga kindlalt siduda.</p>';
+    else if (!M) h += MEMB.err.cur ? '<p class="small muted">' + esc(MEMB.err.cur.message || MEMB.err.cur) + '</p>' : '<p class="small muted">Laadin Äriregistri andmeid…</p>';
+    else {
+      var m = membPerson(nks, births), asof = isoD(M.fetched);
+      if (m.cur.length) h += m.cur.map(function (o) {
+        var p = M.parties[o.p];
+        return '<p class="small"><b>Praegu:</b> ' + mchip(p) + ' liige alates ' + fmtD(o.joined) +
+          (o.susp ? ', <b>erakondlik kuuluvus peatatud</b>' + (typeof o.susp === 'number' ? ' ' + fmtD(o.susp) : ' (' + esc(o.susp) + ')') : '') +
+          ' <span class="muted">(Äriregister, ' + asof + '; erakonnas ' + nf0.format(p.n) + ' liiget)</span></p>';
+      }).join('');
+      else h += '<p class="small"><b>Praegu:</b> ei ole erakonna liige <span class="muted">(' + M.parties.length + ' erakonna liikmete nimekirjad Äriregistris, ' + asof + ')</span></p>';
+      if (m.gone.length) h += '<p class="small"><b>Lahkunud:</b> ' + m.gone.map(function (o) {
+        return mchip(M.parties[o.p]) + ' <span class="muted">(liige alates ' + fmtD(o.joined) + ', nimekirjast kadunud ' + isoD(o.seen) + ' ja ' + isoD(o.gone) + ' vahel)</span>';
+      }).join('; ') + '</p>';
+    }
+    if (full) {
+      h += '<p class="small muted">Valimiste aegne kuuluvus on tabelis veerus „Erakonna liige“' + (MEMB.el ? ' (andmed: ' + esc(membElList()) + ')' : '') + '. ' +
+        (M ? 'Lahkumisi jälgitakse alates ' + isoD(M.since) + '. ' : '') +
+        (name ? 'Kogu liikmesuse ajalugu: <a href="https://ariregister.rik.ee/est/political_party/members_search?person_name=' + encodeURIComponent(name) + '" target="_blank" rel="noopener">Äriregistri erakonna liikmete otsing</a>.' : '') + '</p>';
+    }
+    return h + '</div>';
+  }
+  // kandidaadi kaardil (Riigikogu, kohalikud, EP) ja ajaloo kaardil; at = { eid, i, label } kandideerimine, mille kaart on avatud
+  function fillMemb(boxId, name, birth, at, full, nks, births) {
+    var box = byId(boxId); if (!box) return;
+    var b = String(birth || '').replace(/-/g, '');
+    births = births || (b.length === 8 && b.slice(4) !== '0000' ? [b] : []);
+    nks = nks || [C.hkey(name)];
+    var draw = function () { var bx = byId(boxId); if (bx) bx.innerHTML = membPersonHTML(nks, births, at, full, name); };
+    var need = [];
+    if (births.length && !MEMB.cur) need.push(membFetch('cur').catch(function () {}));
+    if ((at || full) && !MEMB.el) need.push(membFetch('el').catch(function () {}));
+    draw();
+    if (need.length) Promise.all(need).then(draw);
+  }
+  // ===================================================================
   // Sündmused ja käivitus
   // ===================================================================
   function kovAdjIds(E, scope) {
@@ -4035,6 +4147,7 @@ button[disabled] { opacity: .5; cursor: default; }
     page: function () { return page; },
     editOn: editOn,
     fillFin: fillFin,
+    fillMemb: fillMemb,
     setHash: setHash,
     go: go,
     openHistory: openHistory,
@@ -5373,6 +5486,12 @@ button[disabled] { opacity: .5; cursor: default; }
     return h + '</section>';
   }
 
+  function histIdx(nr) { // kandidaadi rida ajalooandmetes (erakondliku kuuluvuse andmed on samas järjekorras)
+    if (!HIST || !HIST.e[baseYear]) return -1;
+    var c = HIST.e[baseYear].c;
+    for (var i = 0; i < c.length; i++) if (c[i][0] === nr) return i;
+    return -1;
+  }
   function birthOf(nr) { // praeguse andmestiku kandidaadi sünniaeg ajalooandmetest
     if (!HIST || !HIST.e[baseYear]) return '';
     var r = HIST.e[baseYear].c.filter(function (x) { return x[0] === nr; })[0];
@@ -5443,9 +5562,10 @@ button[disabled] { opacity: .5; cursor: default; }
     if (seatedNow.has(nr)) h += '<div><button type="button" class="btn btn-sm" data-leave="' + nr + '">Lahkub Riigikogust (volitused peatuvad või lõpevad)</button></div>';
     else if (sim.gone.has(nr)) h += '<div><button type="button" class="btn btn-sm" data-unleave="' + nr + '">Tühista lahkumine või loobumine</button></div>';
     else if (c.party && res.qualifies.get(c.party) && !c.elected && !c.out) h += '<div><button type="button" class="btn btn-sm" data-leave="' + nr + '">Loobub asendusliikme kohast</button></div>';
-    h += '</div><div id="finBoxRk"></div></div><div class="dlg-f">' + (hasDetail() && DET.cand[nr] ? '<button type="button" class="btn" data-zc="' + nr + '">Hääled jaoskonniti</button>' : '') + (HIST ? '<button type="button" class="btn" data-hist="' + nr + '">Kandideerimise ajalugu</button>' : '') + (editOn() ? '<button type="button" class="btn" data-jump="' + nr + '">Muuda hääli</button>' : '') + '<button type="button" class="btn btn-primary" data-close>Valmis</button></div></div>';
+    h += '</div><div id="membBoxRk"></div><div id="finBoxRk"></div></div><div class="dlg-f">' + (hasDetail() && DET.cand[nr] ? '<button type="button" class="btn" data-zc="' + nr + '">Hääled jaoskonniti</button>' : '') + (HIST ? '<button type="button" class="btn" data-hist="' + nr + '">Kandideerimise ajalugu</button>' : '') + (editOn() ? '<button type="button" class="btn" data-jump="' + nr + '">Muuda hääli</button>' : '') + '<button type="button" class="btn btn-primary" data-close>Valmis</button></div></div>';
     dlg.innerHTML = h;
     if (!dlg.open) { try { dlg.showModal(); } catch (err) { dlg.setAttribute('open', ''); } }
+    if (window.VM && VM.fillMemb) VM.fillMemb('membBoxRk', c.name, birthOf(nr), userEl ? null : { eid: 'rk' + baseYear, i: histIdx(nr), label: 'Valimiste ajal' });
     if (window.VM && VM.fillFin) VM.fillFin('finBoxRk', c.name, birthOf(nr));
   }
   function refreshDialog() {

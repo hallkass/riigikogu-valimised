@@ -14,12 +14,12 @@
     [/sotsiaaldemokraat/, 'SDE', '#e10600'], [/moodukad/, 'Mõõdukad', '#e8504f'],
     [/isamaa/, 'Isamaa', '#009de0'], [/rahvaliit/, 'Rahvaliit', '#7c9a2e'], [/maarahva/, 'Maarahvaerakond', '#7c9a2e'],
     [/koonderakond/, 'Koonderakond', '#b5651d'], [/rohelised/, 'Rohelised', '#8db751'], [/vabaerakond/, 'Vabaerakond', '#4f7f73'],
-    [/parempoolsed/, 'Parempoolsed', '#fa6100'], [/vasak/, 'Vasakpartei', '#ff7c80'],
+    [/parempoolsed/, 'Parempoolsed', '#fa6100'], [/vasakliit/, 'Vasakliit', '#ff7c80'], [/vasak/, 'Vasakpartei', '#ff7c80'],
     [/vene|meie kodu on eestimaa|uhendatud rahvapartei|venelaste/, '', '#8e6bbf'], [/kristlik/, 'Kristlikud', '#a0522d'],
     [/iseseisvuspartei/, 'Iseseisvuspartei', '#5b6573'], [/soltumatuse/, 'ERSP', '#2f5597'], [/kindel kodu/, 'Kindel Kodu', '#b08d57'],
     [/rahvarinne/, 'Rahvarinne', '#4caf50'], [/kuningriiklased|rojalist/, 'Rojalistid', '#c9a0dc'], [/eesti kodanik/, 'Eesti Kodanik', '#7f6000'],
-    [/tulevikueesti|arengupartei/, 'Arengupartei', '#d4a017'], [/koos organisatsioon|^koos$/, 'KOOS', '#5c4d7d'],
-    [/rahvuslased ja konservatiivid/, 'ERK', '#7a5230'], [/elurikkuse/, 'Elurikkus', '#3f8f5f']
+    [/tulevikueesti|arengupartei/, 'Arengupartei', '#d4a017'], [/koos organisatsioon|^koos$|^koos erakond/, 'KOOS', '#5c4d7d'],
+    [/rahvuslased ja konservatiivid/, 'ERK', '#7a5230'], [/elurikkuse/, 'Elurikkus', '#3f8f5f'], [/rahva uhtsuse/, 'Rahva Ühtsus', '#8a7a3d']
   ];
   var HFALLBACK = ['#6b8fb3', '#b36b8f', '#8fb36b', '#b3956b', '#6bb3a6', '#9a6bb3', '#b3b36b', '#6b6bb3'];
   var ALLIANCE = ['#5f8fa8', '#a8795f', '#7f9f5a', '#9a6f9f', '#5fa89a', '#a89a5f', '#6f7fae', '#ae6f7f', '#4f9a6f', '#9a8a6f'];

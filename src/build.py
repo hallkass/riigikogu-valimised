@@ -21,16 +21,19 @@ def js_safe(s, name):
 # ---------- KOV ja EP andmefailid + manifest
 os.makedirs(os.path.join(out, 'data'), exist_ok=True)
 mani = []
-# ERJK rahastamise andmed (erjk*.json) kopeeritakse muutmata kujul
+# ERJK rahastamise andmed (erjk*.json) ja erakondlik kuuluvus (members.json, memb_el.json) kopeeritakse muutmata kujul
 import shutil
-for path in sorted(glob.glob(os.path.join(src_dir, 'erjk*.json'))):
-    dst = os.path.join(out, 'data', os.path.basename(path))
-    if os.path.abspath(path) != os.path.abspath(dst):
-        shutil.copyfile(path, dst)
-    print('data', os.path.basename(path), os.path.getsize(dst))
+copied = set()
+for pat in ('erjk*.json', 'members.json', 'memb_el.json'):
+    for path in sorted(glob.glob(os.path.join(src_dir, pat))):
+        dst = os.path.join(out, 'data', os.path.basename(path))
+        if os.path.abspath(path) != os.path.abspath(dst):
+            shutil.copyfile(path, dst)
+        copied.add(os.path.basename(path))
+        print('data', os.path.basename(path), os.path.getsize(dst))
 for path in sorted(glob.glob(os.path.join(src_dir, '*.json'))):
     base = os.path.basename(path)
-    if base.endswith('_st.json'):
+    if base.endswith('_st.json') or base in copied:
         continue
     eid = base[:-5]
     if only and eid not in only:
@@ -103,7 +106,7 @@ mani.sort(key=lambda m: (m['type'], -(m['year'] or 0)))
 data = json.loads(rd('data2023.json'))
 data_js = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 mani_js = json.dumps({'elections': mani}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-vm = '(function () {\n  \'use strict\';\n' + ''.join(rd(n) for n in ('vm_core.js', 'vm_kov.js', 'vm_ep.js', 'vm_hist.js', 'vm_pages.js', 'vm_fin.js', 'vm_events.js')) + '  showPage(page);\n  applyEditUI();\n})();\n'
+vm = '(function () {\n  \'use strict\';\n' + ''.join(rd(n) for n in ('vm_core.js', 'vm_kov.js', 'vm_ep.js', 'vm_hist.js', 'vm_pages.js', 'vm_fin.js', 'vm_memb.js', 'vm_events.js')) + '  showPage(page);\n  applyEditUI();\n})();\n'
 parts = {'/*__DATA__*/': data_js, '/*__MANIFEST__*/': mani_js, '/*__COMMON__*/': js_safe(rd('common.js'), 'common'),
          '/*__ENGINE__*/': js_safe(rd('engine.js'), 'engine'), '/*__ENGINE2__*/': js_safe(rd('engine2.js'), 'engine2'),
          '/*__VM__*/': js_safe(vm, 'vm'), '/*__APP__*/': js_safe(rd('app.js'), 'app')}

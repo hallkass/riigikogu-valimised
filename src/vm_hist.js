@@ -274,8 +274,9 @@
     if (rows.some(function (x) { return x.alias; })) notes.push('Osa kandideerimisi on teise nimekujuga, kuid sama sünniajaga; nende juures on näidatud tollane nimi.');
     if (notes.length) h += '<p class="small muted hnote">' + notes.join(' ') + '</p>';
     h += '<div class="hctxbar"><button type="button" class="link small" data-vhctxall="1">Ava või sulge kõigi valimiste võrdlus</button></div>';
-    h += '<div class="scroll-x"><table class="tbl htable"><thead><tr><th>Valimised</th><th>Nimekiri</th><th>Piirkond</th><th class="num" title="Koht nimekirjas (Riigikogu: ringkonna / üleriigilises; Tallinn: ringkonna / ülelinnalises)">Koht nimek.</th><th class="num">Hääli</th><th class="num" title="Koht oma nimekirja kandidaatide seas samas ringkonnas häälte arvult">Häälte arvult</th><th class="num" title="Osakaal oma nimekirja häältest ringkonnas (EP: nimekirja häältest)">% nimekirjast</th><th class="num" title="Osakaal ringkonna kehtivatest häältest (EP: kõigist häältest)">% ringkonnast</th><th class="num" title="Riigikogu: erakonna häältest üle Eesti; kohalikud: nimekirja häältest omavalitsuses">% nimekirjast kokku</th><th class="num" title="Riigikogu: kõigist häältest Eestis; kohalikud: omavalitsuse häältest">% kõigist</th><th>Tulemus</th></tr></thead><tbody>';
-    if (!rows.length) h += '<tr><td colspan="11" class="muted">Valitud liigi valimistel see kandidaat ei kandideerinud.</td></tr>';
+    if (!MEMB.el && !MEMB.wait.el && !MEMB.err.el) membFetch('el').then(function () { if (page === 'cand') { var hp = byId('hxperson'); if (hp && HS.nk) hp.innerHTML = hxPersonHTML(); } }, function () {});
+    h += '<div class="scroll-x"><table class="tbl htable"><thead><tr><th>Valimised</th><th>Nimekiri</th><th title="Erakondlik kuuluvus kandideerimise ajal (valimiste kandidaatide andmetest; – = andmed puuduvad)">Erakonna liige</th><th>Piirkond</th><th class="num" title="Koht nimekirjas (Riigikogu: ringkonna / üleriigilises; Tallinn: ringkonna / ülelinnalises)">Koht nimek.</th><th class="num">Hääli</th><th class="num" title="Koht oma nimekirja kandidaatide seas samas ringkonnas häälte arvult">Häälte arvult</th><th class="num" title="Osakaal oma nimekirja häältest ringkonnas (EP: nimekirja häältest)">% nimekirjast</th><th class="num" title="Osakaal ringkonna kehtivatest häältest (EP: kõigist häältest)">% ringkonnast</th><th class="num" title="Riigikogu: erakonna häältest üle Eesti; kohalikud: nimekirja häältest omavalitsuses">% nimekirjast kokku</th><th class="num" title="Riigikogu: kõigist häältest Eestis; kohalikud: omavalitsuse häältest">% kõigist</th><th>Tulemus</th></tr></thead><tbody>';
+    if (!rows.length) h += '<tr><td colspan="12" class="muted">Valitud liigi valimistel see kandidaat ei kandideerinud.</td></tr>';
     rows.forEach(function (row) {
       var src = HX.src[row.s], selHTML = '';
       if (!row.fixed) {
@@ -286,16 +287,16 @@
         }).join('') + '</select>';
       }
       var tl = '<span class="ttag t-' + src.type + '">' + TYPES[src.type].short + '</span> <b>' + src.year + '</b>';
-      if (!row.x) { h += '<tr class="hrow-empty"><td>' + tl + '</td><td colspan="10">' + selHTML + '</td></tr>'; return; }
+      if (!row.x) { h += '<tr class="hrow-empty"><td>' + tl + '</td><td colspan="11">' + selHTML + '</td></tr>'; return; }
       var m = hxMetrics(row.x);
       var el = m.el ? '<span class="chip chip-el">' + C.glyph(m.el.g, m.color) + esc(m.el.t) + '</span>' : '<span class="small muted">ei osutunud valituks</span>';
       var extra = '';
       if (row.alias) extra = '<span class="tag">nime all ' + esc(m.name) + '</span>';
       else if (!row.fixed && HS.pk !== '*') extra = '<span class="tag">seotud nime järgi</span>';
       var ctl = selHTML ? (row.opts.length > 1 || HS.pk === '*' ? selHTML : '<button type="button" class="link small" data-vhunlink="' + row.s + '">pole see isik</button>') : '';
-      h += '<tr class="hdata"><td>' + tl + '<div><button type="button" class="link small" data-vhopen="' + row.s + '|' + row.x.i + '">ava mudelis</button></div></td><td><div class="pname" style="--pc:' + m.color + '"><span class="sw"></span><span>' + esc(m.list) + '</span></div>' + extra + ctl + '</td><td>' + esc(m.area) + '</td><td class="num">' + m.pos + '</td><td class="num">' + (m.votes != null ? nf0.format(m.votes) + '<span class="bar" style="--pc:' + m.color + '"><i style="width:' + ((m.votes || 0) / mx * 100).toFixed(1) + '%"></i></span>' : '–') + '</td><td class="num">' + (m.rank || '–') + '</td><td class="num">' + pct1(m.sLA) + '</td><td class="num">' + pct1(m.sA) + '</td><td class="num">' + pct1(m.sL) + '</td><td class="num">' + (m.sT != null ? nf2.format(m.sT * 100) + '%' : '–') + '</td><td>' + el + '</td></tr>';
+      h += '<tr class="hdata"><td>' + tl + '<div><button type="button" class="link small" data-vhopen="' + row.s + '|' + row.x.i + '">ava mudelis</button></div></td><td><div class="pname" style="--pc:' + m.color + '"><span class="sw"></span><span>' + esc(m.list) + '</span></div>' + extra + ctl + '</td><td>' + membCellHTML(src.eid, row.x.i) + '</td><td>' + esc(m.area) + '</td><td class="num">' + m.pos + '</td><td class="num">' + (m.votes != null ? nf0.format(m.votes) + '<span class="bar" style="--pc:' + m.color + '"><i style="width:' + ((m.votes || 0) / mx * 100).toFixed(1) + '%"></i></span>' : '–') + '</td><td class="num">' + (m.rank || '–') + '</td><td class="num">' + pct1(m.sLA) + '</td><td class="num">' + pct1(m.sA) + '</td><td class="num">' + pct1(m.sL) + '</td><td class="num">' + (m.sT != null ? nf2.format(m.sT * 100) + '%' : '–') + '</td><td>' + el + '</td></tr>';
       var ck = row.s + '|' + m.ctx, op = HCTX.has(ck);
-      h += '<tr class="hctxrow"><td colspan="11"><details class="hctx" data-vhctx="' + row.s + '|' + row.x.i + '"' + (op ? ' open' : '') + '><summary>' + esc(ctxTitle(row.s, m)) + ': iga nimekirja 7 enim hääli saanut</summary>' + (op ? hxCtxHTML(row.s, row.x.i) : '') + '</details></td></tr>';
+      h += '<tr class="hctxrow"><td colspan="12"><details class="hctx" data-vhctx="' + row.s + '|' + row.x.i + '"' + (op ? ' open' : '') + '><summary>' + esc(ctxTitle(row.s, m)) + ': iga nimekirja 7 enim hääli saanut</summary>' + (op ? hxCtxHTML(row.s, row.x.i) : '') + '</details></td></tr>';
     });
     h += '</tbody></table></div>';
     if (person) {
@@ -310,10 +311,11 @@
         h += '</ul></div>';
       }
     }
-    h += '<div id="hxfin"></div>';
+    h += '<div id="hxmemb"></div><div id="hxfin"></div>';
     setTimeout(function () {
-      var nks = [g.nk].concat(person ? person.alias.map(function (x) { return x.nk; }) : []);
-      fillFin('hxfin', g.name, '', true, Array.from(new Set(nks)), person ? person.keys.filter(function (k) { return k.length === 8; }) : []);
+      var nks = Array.from(new Set([g.nk].concat(person ? person.alias.map(function (x) { return x.nk; }) : []))), bs = person ? person.keys.filter(function (k) { return k.length === 8; }) : [];
+      fillMemb('hxmemb', g.name, '', null, true, nks, bs);
+      fillFin('hxfin', g.name, '', true, nks, bs);
     }, 0);
     return h + '</div>';
   }

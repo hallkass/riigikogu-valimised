@@ -216,8 +216,9 @@
         return '<tr><td>' + esc(A.name) + (A.county ? ' <span class="muted">' + esc(A.county) + '</span>' : '') + '</td><td class="num">' + nf0.format(o.v) + '</td><td class="num">' + pct1(tot ? o.v / tot : 0) + '</td><td class="num">' + pct1(at && at.tot[o.a] ? o.v / at.tot[o.a] : 0) + '</td></tr>';
       }).join('') + '</tbody></table></div></div>';
     }
-    h += '<div id="finBox"></div></div><div class="dlg-f"><button type="button" class="btn" data-vhist="' + esc(c.name) + '" data-vhistb="' + (c.birth || '') + '">Kandideerimise ajalugu</button><button type="button" class="btn btn-primary" data-vclose>Valmis</button></div></div>';
+    h += '<div id="membBox"></div><div id="finBox"></div></div><div class="dlg-f"><button type="button" class="btn" data-vhist="' + esc(c.name) + '" data-vhistb="' + (c.birth || '') + '">Kandideerimise ajalugu</button><button type="button" class="btn btn-primary" data-vclose>Valmis</button></div></div>';
     dlg.innerHTML = h;
     openDlg(dlg);
+    fillMemb('membBox', c.name, c.birth, E.user ? null : { eid: E.eid, i: ci, label: 'Valimiste ajal' });
     fillFin('finBox', c.name, c.birth);
   }
