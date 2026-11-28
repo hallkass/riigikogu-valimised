@@ -2,7 +2,7 @@
   // Erakondade rahastamine (ERJK aruanded): tulud ja kulud, valimiskampaaniad, annetajad
   // ===================================================================
   var FIN = { core: null, don: null, fee: null, wait: {} };
-  var FS = { tab: 'erakonnad', year: 0, party: null, el: null, ent: null, q: '', dyear: 0, dparty: -1, donor: null, err: null };
+  var FS = { tab: 'erakonnad', year: 0, party: null, el: null, ent: null, q: '', dyear: 0, dparty: -1, donor: null, err: null, cview: 'el', ctype: 'rk', cmetric: 'exp' };
   var FIN_TABS = [['erakonnad', 'Erakondade tulud ja kulud'], ['kampaaniad', 'Valimiskampaaniad'], ['annetajad', 'Annetajad']];
   var FIN_GROUPS = [['state', 'Riigitoetus'], ['don', 'Annetused'], ['fee', 'Liikmemaksud'], ['other', 'Muud laekumised']];
   var KIND_FIN = { P: 'erakond', A: 'valimisliit', I: 'üksikkandidaat' };
@@ -265,14 +265,19 @@
   function titleName(n) { return String(n || '').toLowerCase().replace(/(^|[\s-])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); }); }
 
   // ---------- valimiskampaaniad
+  function campViewBar() {
+    return '<div class="sortbar finview" role="group" aria-label="Vaade"><span>Vaade</span><button type="button" data-fcv="el" aria-pressed="' + (FS.cview === 'el') + '">Valimiste kaupa</button><button type="button" data-fcv="all" aria-pressed="' + (FS.cview === 'all') + '">Kõik valimised</button></div>';
+  }
+  function elShort(El) { return (El.eid ? ({ rk: 'RK', kov: 'KOV', ep: 'EP' })[El.eid.replace(/\d+/g, '')] + ' ' : '') + El.year; }
   function finCampHTML(F) {
-    var els = F.el.slice().sort(function (a, b) { return b.year - a.year || b.pid - a.pid; });
+    if (FS.cview === 'all') return campViewBar() + finCampAllHTML(F);
+    var els = F.el.filter(function (e) { return e.eid; }).sort(function (a, b) { return b.year - a.year || b.pid - a.pid; });
     if (FS.el == null || !F.el[FS.el]) FS.el = els[0].i;
     var E = F.el[FS.el];
     var ents = F.ent.filter(function (e) { return e.el === E.i; }).sort(function (a, b) { return b.exp - a.exp || b.inc - a.inc; });
     var tot = { inc: 0, exp: 0, unpaid: 0, empty: 0 };
     ents.forEach(function (e) { tot.inc += e.inc; tot.exp += e.exp; tot.unpaid += e.unpaid; if (!e.inc && !e.exp) tot.empty++; });
-    var h = '<p class="panel-intro">Valimiskampaaniate aruanded: erakondade, valimisliitude ja üksikkandidaatide kampaania tulud ja kulud. Erakonna aruandes on kulud ja tulud kandidaatide kaupa. Klõpsa osalejal, et näha kululiike, kandidaate, makse saajaid ja rahastajaid.</p>';
+    var h = campViewBar() + '<p class="panel-intro">Valimiskampaaniate aruanded: erakondade, valimisliitude ja üksikkandidaatide kampaania tulud ja kulud. Erakonna aruandes on kulud ja tulud kandidaatide kaupa. Klõpsa osalejal, et näha kululiike, kandidaate, makse saajaid ja rahastajaid.</p>';
     h += '<div class="pchips" role="group" aria-label="Valimised">' + els.map(function (e) {
       return '<button type="button" class="pchip" data-fel="' + e.i + '" aria-pressed="' + (e.i === E.i) + '">' + esc(e.name.replace('Kohaliku omavalitsuse volikogude valimised', 'Kohalikud').replace('Kohaliku omavalitsuse volikogude valimine', 'Kohalikud').replace('Euroopa Parlamendi valimised', 'Europarlament').replace('Riigikogu valimised', 'Riigikogu').replace(' Vallavolikogu valimised', ' vald')) + '</button>';
     }).join('') + '</div>';
@@ -290,6 +295,82 @@
     if (showRes) h += '<p class="small muted">Hääled ja kohad on mudeli andmetest; osaleja on seotud tulemusega nime järgi (valimisliidu puhul ka omavalitsuse järgi). Kui seost ei leitud, on lahter tühi.</p>';
     if (FS.ent != null && F.ent[FS.ent] && F.ent[FS.ent].el === E.i) h += finEntHTML(F.ent[FS.ent]);
     return h;
+  }
+  // erakondade kampaaniakulud läbi valimiste
+  function finCampAllHTML(F) {
+    var types = [['rk', 'Riigikogu'], ['kov', 'Kohalikud'], ['ep', 'Europarlament'], ['all', 'Kõik valimised']];
+    var els = F.el.filter(function (e) { return e.eid && (FS.ctype === 'all' || e.eid.replace(/\d+/g, '') === FS.ctype); }).sort(function (a, b) { return a.year - b.year || a.pid - b.pid; });
+    var vote = FS.cmetric === 'vote', ready = !vote || els.every(function (El) { return FINRES.has(El.eid); });
+    var h = '<p class="panel-intro">Erakondade valimiskampaaniate kulud kõigil valimistel ERJK kampaaniaaruannete järgi. Erakond on läbi aastate üks rida ka nime muutumisel (nt IRL → Isamaa); valimisliidud ja üksikkandidaadid on kokku võetud.</p>';
+    h += '<div class="finfilters"><div class="pchips" role="group" aria-label="Valimiste liik">' + types.map(function (t) {
+      return '<button type="button" class="pchip" data-fct="' + t[0] + '" aria-pressed="' + (FS.ctype === t[0]) + '">' + t[1] + '</button>';
+    }).join('') + '</div><div class="sortbar" role="group" aria-label="Näitaja"><span>Näita</span><button type="button" data-fcm="exp" aria-pressed="' + !vote + '">Kulud</button><button type="button" data-fcm="vote" aria-pressed="' + vote + '">Kulu hääle kohta</button></div></div>';
+    if (!els.length) return h + '<p class="muted">Valimisi pole.</p>';
+    if (!ready) {
+      Promise.all(els.map(function (El) { return FINRES.has(El.eid) ? null : finResults(El).then(function (m) { FINRES.set(El.eid, m); }, function () { FINRES.set(El.eid, new Map()); }); }))
+        .then(function () { if (page === 'fin' && FS.tab === 'kampaaniad' && FS.cview === 'all') renderFin(); });
+      return h + loadingHTML('Laadin valimistulemusi hääle kohta arvutamiseks…');
+    }
+    var rows = new Map(), elIdx = new Map(els.map(function (El, k) { return [El.i, k]; }));
+    F.ent.forEach(function (e) {
+      if (!elIdx.has(e.el)) return;
+      var key = e.kind === 'P' ? 'P' + partyFamily(e.name) : e.kind;
+      var r = rows.get(key);
+      if (!r) {
+        r = { key: key, kind: e.kind, name: e.kind === 'A' ? 'Valimisliidud kokku' : e.kind === 'I' ? 'Üksikkandidaadid kokku' : e.name, last: -1, color: e.kind === 'P' ? C.hparty('', e.name).color : e.kind === 'A' ? '#5f8fa8' : C.IND_COLOR, cells: els.map(function () { return { exp: 0, inc: 0, n: 0, votes: 0, vn: 0 }; }), exp: 0, votes: 0 };
+        rows.set(key, r);
+      }
+      var k = elIdx.get(e.el), c = r.cells[k];
+      if (e.kind === 'P' && k >= r.last) { r.last = k; r.name = e.name; r.color = C.hparty('', e.name).color; }
+      c.exp += e.exp; c.inc += e.inc; c.n++; r.exp += e.exp;
+      if (vote) { var res = FINRES.get(F.el[e.el].eid).get(e.i); if (res && res.votes) { c.votes += res.votes; c.vn++; r.votes += res.votes; } }
+    });
+    var list = Array.from(rows.values()).filter(function (r) { return r.exp > 0; }).sort(function (a, b) { return (a.kind !== 'P') - (b.kind !== 'P') || b.exp - a.exp; });
+    var mx = 0; list.forEach(function (r) { r.cells.forEach(function (c) { if (c.exp > mx) mx = c.exp; }); });
+    function cellVal(c) { return vote ? (c.votes && c.exp ? c.exp / c.votes : null) : c.exp; }
+    h += finCampChartHTML(list.slice(0, 9), els, vote);
+    var tot = els.map(function () { return 0; });
+    h += '<div class="card scroll-x"><table class="tbl fintbl fincamp"><thead><tr><th>Erakond / rühm</th>' + els.map(function (El) { return '<th class="num" title="' + esc(El.name) + '">' + elShort(El) + '</th>'; }).join('') + '<th class="num">' + (vote ? 'Kokku € / hääl' : 'Kokku') + '</th></tr></thead><tbody>';
+    list.forEach(function (r) {
+      h += '<tr style="--pc:' + r.color + '"><td><div class="pname"><span class="sw"></span>' + esc(r.name) + '</div></td>' + r.cells.map(function (c, k) {
+        tot[k] += c.exp;
+        var v = cellVal(c);
+        if (!c.n) return '<td class="num muted">·</td>';
+        return '<td class="num" title="' + esc('Kulud ' + eur(c.exp) + ', tulud ' + eur(c.inc) + (c.votes ? ', hääli ' + nf0.format(c.votes) : '')) + '">' + (v == null ? '–' : vote ? nf2.format(v) + ' €' : eur(v) + shareBar(c.exp, mx, r.color)) + '</td>';
+      }).join('') + '<td class="num"><b>' + (vote ? (r.votes ? nf2.format(r.exp / r.votes) + ' €' : '–') : eur(r.exp)) + '</b></td></tr>';
+    });
+    h += '</tbody><tfoot><tr><td>Kokku</td>' + tot.map(function (t) { return '<td class="num">' + eur(t) + '</td>'; }).join('') + '<td class="num">' + eur(tot.reduce(function (s, t) { return s + t; }, 0)) + '</td></tr></tfoot></table></div>';
+    h += '<p class="small muted">Kulud on kampaaniaaruannete järgi (sh tasumata kulud). ' + (vote ? 'Kulu hääle kohta = kampaaniakulud jagatud mudeli andmete järgi saadud häältega; kohalikel valimistel on erakonna hääled summeeritud üle omavalitsuste.' : 'Valimisaasta kvartaliaruannetes on erakondade kogukulud suuremad, sest sinna kuuluvad ka muud kulud.') + '</p>';
+    return h;
+  }
+  function finCampChartHTML(list, els, vote) {
+    if (!list.length) return '';
+    var W = 760, H = 240, L = 64, R = 10, T = 12, B = 26;
+    var vals = list.map(function (r) { return r.cells.map(function (c) { return vote ? (c.votes && c.exp ? c.exp / c.votes : 0) : c.exp; }); });
+    var mx = Math.max.apply(null, [].concat.apply([1e-9], vals));
+    var step = Math.pow(10, Math.floor(Math.log10(mx))), nice = [1, 2, 2.5, 5, 10].map(function (k) { return k * step; }).filter(function (v) { return v * 4 >= mx; })[0] || step * 10;
+    var top = Math.ceil(mx / nice) * nice, ticks = [];
+    for (var v = 0; v <= top + 1e-9; v += nice) ticks.push(v);
+    var gw = (W - L - R) / els.length, bw = Math.max(3, Math.min(18, (gw * 0.82) / list.length - 2));
+    function yy(v) { return T + (H - T - B) * (1 - v / top); }
+    var fmt = vote ? function (x) { return nf2.format(x) + ' €'; } : eurShort;
+    var out = ['<svg class="finchart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Erakondade kampaaniakulud valimiste kaupa">'];
+    ticks.forEach(function (t) { out.push('<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy(t).toFixed(1) + '" y2="' + yy(t).toFixed(1) + '" class="fgrid"/><text x="' + (L - 6) + '" y="' + (yy(t) + 4).toFixed(1) + '" class="fax" text-anchor="end">' + esc(fmt(t)) + '</text>'); });
+    els.forEach(function (El, k) {
+      var gx = L + gw * k, x0 = gx + (gw - list.length * (bw + 2)) / 2;
+      list.forEach(function (r, i) {
+        var val = vals[i][k];
+        if (val > 0) {
+          var x = x0 + i * (bw + 2), y1 = yy(val), hgt = Math.max(1, yy(0) - y1), rr = Math.min(4, bw / 2, hgt);
+          out.push('<path d="M' + x.toFixed(1) + ' ' + yy(0).toFixed(1) + 'V' + (y1 + rr).toFixed(1) + 'Q' + x.toFixed(1) + ' ' + y1.toFixed(1) + ' ' + (x + rr).toFixed(1) + ' ' + y1.toFixed(1) + 'H' + (x + bw - rr).toFixed(1) + 'Q' + (x + bw).toFixed(1) + ' ' + y1.toFixed(1) + ' ' + (x + bw).toFixed(1) + ' ' + (y1 + rr).toFixed(1) + 'V' + yy(0).toFixed(1) + 'Z" style="fill:' + r.color + '"/>');
+          out.push('<rect class="fhit" data-fcb="' + esc(r.name) + '|' + elShort(El) + '|' + esc(fmt(val)) + '" x="' + (x - 1).toFixed(1) + '" y="' + T + '" width="' + (bw + 2).toFixed(1) + '" height="' + (H - T - B) + '"/>');
+        }
+      });
+      out.push('<text x="' + (gx + gw / 2).toFixed(1) + '" y="' + (H - 8) + '" class="fax" text-anchor="middle">' + esc(elShort(El)) + '</text>');
+    });
+    out.push('</svg>');
+    var lg = '<div class="legend finlegend">' + list.map(function (r) { return '<span><span class="sw" style="--pc:' + r.color + '"></span>' + esc(r.kind === 'P' ? C.hparty('', r.name).short : r.name.replace(' kokku', '')) + '</span>'; }).join('') + '</div>';
+    return '<div class="card finchart-card">' + lg + '<div class="finchart-wrap">' + out.join('') + '<div class="fintip" id="finTip" hidden></div></div></div>';
   }
   function finEntHTML(e) {
     var F = FIN.core, El = F.el[e.el];
@@ -507,8 +588,8 @@
     var t = ev.target, tip = byId('finTip');
     if (!tip) return;
     if (!t.matches || !t.matches('.fhit')) { if (!tip.hidden) tip.hidden = true; return; }
-    var p = t.dataset.fcy.split('|');
-    tip.innerHTML = finTipHTML(+p[0], +p[1]);
+    if (t.dataset.fcb) { var b = t.dataset.fcb.split('|'); tip.innerHTML = '<b>' + esc(b[0]) + '</b><div>' + esc(b[1]) + ': <b>' + esc(b[2]) + '</b></div>'; }
+    else { var p = t.dataset.fcy.split('|'); tip.innerHTML = finTipHTML(+p[0], +p[1]); }
     tip.hidden = false;
     var wrap = tip.parentElement.getBoundingClientRect(), x = ev.clientX - wrap.left, y = ev.clientY - wrap.top;
     tip.style.left = Math.min(Math.max(8, x + 14), wrap.width - tip.offsetWidth - 8) + 'px';

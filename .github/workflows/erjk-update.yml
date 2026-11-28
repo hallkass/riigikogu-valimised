@@ -1,0 +1,78 @@
+# Erakondade rahastamise andmete (ERJK aruannete) automaatne uuendamine.
+# Iga päev: kontrollitakse ERJK aruannete loendit ja laaditakse uued aruanded.
+# Esmaspäeviti ja käsitsi käivitades: laaditakse uuesti ka viimase aasta aruanded (parandatud aruanded).
+# Kui andmed muutusid, tehakse commit ja GitHub Pages avaldab uue versiooni.
+name: ERJK andmete uuendus
+
+on:
+  schedule:
+    - cron: '23 4 * * *'   # iga päev
+    - cron: '43 4 * * 1'   # esmaspäeviti koos viimase aasta aruannete kontrolliga
+  workflow_dispatch:
+    inputs:
+      recent:
+        description: 'Laadi uuesti ka viimase aasta aruanded'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: erjk-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Taasta varem laaditud aruanded
+        uses: actions/cache/restore@v4
+        with:
+          path: erjk_raw
+          key: erjk-raw-${{ github.run_id }}
+          restore-keys: erjk-raw-
+
+      - name: Laadi ERJK aruanded
+        shell: pwsh
+        run: |
+          $recent = '${{ github.event_name }}' -eq 'workflow_dispatch' -and '${{ inputs.recent }}' -eq 'true'
+          if ('${{ github.event.schedule }}' -eq '43 4 * * 1') { $recent = $true }
+          if ($recent) { ./src/erjk_fetch.ps1 -Out erjk_raw -Fresh -Recent } else { ./src/erjk_fetch.ps1 -Out erjk_raw -Fresh }
+
+      - name: Salvesta aruanded vahemällu
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: erjk_raw
+          key: erjk-raw-${{ github.run_id }}
+
+      - name: Teisenda lehe andmeteks
+        run: python3 -I src/erjk_convert.py erjk_raw data
+
+      - name: Avalda, kui andmed muutusid
+        id: commit
+        run: |
+          if [ -z "$(git status --porcelain -- data/erjk.json data/erjk_don.json data/erjk_fee.json)" ]; then
+            echo "Muudatusi pole."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/erjk.json data/erjk_don.json data/erjk_fee.json
+          git commit -m "ERJK andmete uuendus $(date -u +%Y-%m-%d)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Käivita GitHub Pages avaldamine
+        if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${{ github.repository }}/pages/builds"

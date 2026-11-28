@@ -192,13 +192,16 @@ def person(label):
     m = re.match(r'^(.*?)\s+\d{6,9}$', clean(label))   # organisatsioon ise (registrikoodiga)
     return (m.group(1) if m else clean(label), 0)
 for e in idx['events']:
+    if EIDS.get(e['period']) is None:   # erakorralised valimised (nt Lääne-Saare 2014) jäetakse välja
+        continue
     if e['period'] not in eli:
         eli[e['period']] = len(elections)
         elections.append([int(e['period']), clean(e['periodName']), EIDS.get(e['period'])])
     rep = load(os.path.join(raw, 'ev', 'ev_%s.json' % e['rid']))
     name = clean(e['label'])
     low = name.lower()
-    kind = 'P' if low in pnames or 'erakond' in low or 'partei' in low else ('A' if 'valimisliit' in low or low.startswith('vl ') else ('I' if name.upper() == name else 'A'))
+    # valimisliit enne erakonda (nt „Valimisliit Parteivaba Viimsi“)
+    kind = 'A' if 'valimisliit' in low or low.startswith('vl ') else ('P' if low in pnames or 'erakond' in low or 'partei' in low else ('I' if name.upper() == name else 'A'))
     k = len(ents)
     filed = ''
     exp_t = paid_t = unpaid_t = inc_t = 0
@@ -316,10 +319,36 @@ fee_rows = [[p, y, fname(n), b, intish(round(v[0], 2)), v[1]] for (p, y, n, b), 
 don = {'v': 1, 'names': dn, 'd': don_rows, 'c': camp_rows}
 fee = {'v': 1, 'names': fn_, 'f': fee_rows}
 os.makedirs(out, exist_ok=True)
+# kaitse: kui aruandeid on oluliselt vähem kui varem, on allalaadimine tõenäoliselt katki
+old_core = None
+try:
+    with open(os.path.join(out, 'erjk.json'), encoding='utf-8') as f:
+        old_core = json.load(f)
+except Exception:
+    pass
+if old_core and (len(qrows) < 0.95 * len(old_core.get('q', [])) or len(ents) < 0.9 * len(old_core.get('ent', []))):
+    sys.exit('VIGA: aruandeid on vähem kui varem (%d/%d kvartaliaruannet, %d/%d kampaaniaaruannet), faile ei kirjutata üle'
+             % (len(qrows), len(old_core.get('q', [])), len(ents), len(old_core.get('ent', []))))
+# kui sisu (v.a laadimise aeg) ei muutunud, jääb alles eelmine aeg ja failid puutumata
+if old_core:
+    strip = lambda d: {k: v for k, v in d.items() if k != 'fetched'}
+    if strip(old_core) == json.loads(json.dumps(strip(core), ensure_ascii=False)):
+        core['fetched'] = old_core.get('fetched', core['fetched'])
+changed = 0
 for fn, obj in (('erjk.json', core), ('erjk_don.json', don), ('erjk_fee.json', fee)):
-    with open(os.path.join(out, fn), 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
-    print(fn, os.path.getsize(os.path.join(out, fn)))
+    path = os.path.join(out, fn)
+    new = json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
+    try:
+        with open(path, encoding='utf-8') as f:
+            same = f.read() == new
+    except Exception:
+        same = False
+    if not same:
+        with open(path, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(new)
+        changed += 1
+    print(fn, len(new.encode('utf-8')), 'muutus' if not same else 'sama')
+print('muutunud faile', changed)
 print('erakondi', len(parties), 'kvartaliaruandeid', len(qrows), 'tulutüüpe', len(inc_types), 'kulukategooriaid', len(exp_cats))
 print('valimisi', len(elections), 'kampaaniaaruandeid', len(ents), 'kulutajaid', len(sp), 'tasujate ridu', len(don_q), 'annetusi', len(don_rows), 'liikmemaksu kokkuvõtteid', len(fee_rows), 'rahastajate ridu', len(don_c))
 print('tulutüübid:', inc_types)

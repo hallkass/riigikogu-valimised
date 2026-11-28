@@ -47,7 +47,7 @@
   function frzRerender() { if (page === 'kov') rerenderKovKeepFocus(); else if (page === 'ep') rerenderEpKeepFocus(); }
 
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-vktab],[data-vkzp],[data-vkunit],[data-vkd],[data-vkl],[data-kc],[data-vkov],[data-vadj],[data-vadjreset],[data-vstep],[data-vsnaps],[data-vsnapsave],[data-vsnapopen],[data-vsnapdl],[data-vsnapdel],[data-vsnapimport],[data-vsnapgo],[data-vclose],[data-vetab],[data-velist],[data-ec],[data-vep],[data-vhf],[data-vhnk],[data-vhpk],[data-vhist],[data-vhunlink],[data-vhlinkadd],[data-vhlinkdel],[data-vhctxall],[data-vhopen],[data-vopen],[data-vnew],[data-vudl],[data-vudel],[data-vdlfile],[data-vedit],[data-ftab],[data-fy],[data-fp],[data-fel],[data-fent],[data-fdon],[data-ffee]');
+    var t = ev.target.closest('[data-vktab],[data-vkzp],[data-vkunit],[data-vkd],[data-vkl],[data-kc],[data-vkov],[data-vadj],[data-vadjreset],[data-vstep],[data-vsnaps],[data-vsnapsave],[data-vsnapopen],[data-vsnapdl],[data-vsnapdel],[data-vsnapimport],[data-vsnapgo],[data-vclose],[data-vetab],[data-velist],[data-ec],[data-vep],[data-vhf],[data-vhnk],[data-vhpk],[data-vhist],[data-vhunlink],[data-vhlinkadd],[data-vhlinkdel],[data-vhctxall],[data-vhopen],[data-vopen],[data-vnew],[data-vudl],[data-vudel],[data-vdlfile],[data-vedit],[data-ftab],[data-fy],[data-fp],[data-fel],[data-fent],[data-fdon],[data-ffee],[data-fcv],[data-fct],[data-fcm]');
     // järjestuse lukk vabaneb klõpsuga mujal
     if (FREEZE.size) {
       var inside = ev.target.closest('[data-vfrz]'), key = inside && inside.dataset.vfrz;
@@ -117,6 +117,9 @@
     if (ds.fy !== undefined) { FS.year = +ds.fy || 0; renderFin(); return; }
     if (ds.fp !== undefined) { FS.party = ds.fp === '' ? null : +ds.fp; renderFin(); if (FS.party != null) setTimeout(function () { var z = byId('finParty'); if (z) z.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 20); return; }
     if (ds.fel !== undefined) { FS.el = +ds.fel; FS.ent = null; renderFin(); return; }
+    if (ds.fcv) { FS.cview = ds.fcv; renderFin(); return; }
+    if (ds.fct) { FS.ctype = ds.fct; renderFin(); return; }
+    if (ds.fcm) { FS.cmetric = ds.fcm; renderFin(); return; }
     if (ds.fent !== undefined) { FS.ent = ds.fent === '' ? null : +ds.fent; renderFin(); if (FS.ent != null) setTimeout(function () { var z = byId('finEnt'); if (z) z.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 20); return; }
     if (ds.fdon !== undefined) {
       FS.donor = ds.fdon || null;

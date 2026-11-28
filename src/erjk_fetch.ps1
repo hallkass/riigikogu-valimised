@@ -1,14 +1,18 @@
 # ERJK aruannete allalaadimine aruande kaupa (lehe enda JSON-otspunktid)
-# Kasutus: pwsh erjk_fetch.ps1 -Out <kaust> [-Fresh]
-#   -Fresh: loe aruannete loend uuesti (uued kvartalid ja valimised); olemasolevaid aruandeid uuesti ei laadita
+# Kasutus: pwsh erjk_fetch.ps1 -Out <kaust> [-Fresh] [-Recent]
+#   -Fresh:  loe aruannete loend uuesti (uued kvartalid ja valimised); olemasolevaid aruandeid uuesti ei laadita
+#   -Recent: laadi uuesti ka viimase ~aasta aruanded (parandatud aruannete jaoks)
 # ERJK-l pole avalikku API-t; lehe tabelid tulevad JSON-otspunktidest /api/erjk/quarterly_revenues/<id>,
 # /api/erjk/quarterly_expenses/<id> ja /api/erjk/event_reports/<id>, aruannete id-d vormi AJAX-päringust.
-param([Parameter(Mandatory = $true)][string]$Out, [switch]$Fresh)
+# Töötab Windowsi ja Linuxi PowerShell 7-ga (GitHub Actions).
+param([Parameter(Mandatory = $true)][string]$Out, [switch]$Fresh, [switch]$Recent)
 $ErrorActionPreference = 'Stop'
 $base = 'https://erjk.ee'
 $qPage = "$base/et/aruanded/erakondade-tulud-ja-laekumised"
 $ePage = "$base/et/aruanded/valimiskampaaniad"
-New-Item -ItemType Directory -Force $Out, "$Out\q", "$Out\ev" | Out-Null
+$qDir = Join-Path $Out 'q'
+$eDir = Join-Path $Out 'ev'
+New-Item -ItemType Directory -Force $Out, $qDir, $eDir | Out-Null
 $hdr = @{ 'X-Requested-With' = 'XMLHttpRequest'; 'Accept' = 'application/json, text/javascript, */*; q=0.01' }
 
 function Get-Page($url) {
@@ -42,12 +46,13 @@ function Get-AjaxOptions($pageUrl, $formId, $field, $value) {
 }
 
 # ---------- indeks: erakonnad -> kvartaliaruanded; valimised -> kampaaniaaruanded
-$idxFile = "$Out\index.json"
+$idxFile = Join-Path $Out 'index.json'
 if ($Fresh -and (Test-Path $idxFile)) { Remove-Item -LiteralPath $idxFile }
 if (Test-Path $idxFile) { $idx = Get-Content $idxFile -Raw | ConvertFrom-Json }
 else {
   $qp = Get-Page $qPage
-  $orgs = Get-SelectOptions $qp.r.Content 'organisation'
+  $orgs = @(Get-SelectOptions $qp.r.Content 'organisation')
+  if ($orgs.Count -lt 5) { throw "erakondade loend tundub vigane ($($orgs.Count))" }
   $quarterly = @()
   foreach ($o in $orgs) {
     $ops = Get-AjaxOptions $qPage 'erjkquarterlyreport' 'organisation' $o.id
@@ -56,7 +61,7 @@ else {
     Start-Sleep -Milliseconds 300
   }
   $ep = Get-Page $ePage
-  $periods = Get-SelectOptions $ep.r.Content 'period'
+  $periods = @(Get-SelectOptions $ep.r.Content 'period')
   $events = @()
   foreach ($p in $periods) {
     $ops = Get-AjaxOptions $ePage 'erjkeventreport' 'period' $p.id
@@ -68,15 +73,21 @@ else {
   $idx | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 $idxFile
 }
 
-# ---------- aruanded (JSON), olemasolevad jäetakse vahele
+# ---------- aruanded (JSON): puuduvad ja (-Recent korral) viimase aasta omad
+$minYear = (Get-Date).Year - 1
 $jobs = @()
 foreach ($q in $idx.quarterly) {
-  $jobs += [pscustomobject]@{ url = "$base/api/erjk/quarterly_revenues/$($q.rid)"; file = "$Out\q\rev_$($q.rid).json" }
-  $jobs += [pscustomobject]@{ url = "$base/api/erjk/quarterly_expenses/$($q.rid)"; file = "$Out\q\exp_$($q.rid).json" }
+  $recent = $Recent -and ([int]([regex]::Match($q.label, '(\d{4})').Groups[1].Value) -ge $minYear)
+  $jobs += [pscustomobject]@{ url = "$base/api/erjk/quarterly_revenues/$($q.rid)"; file = (Join-Path $qDir "rev_$($q.rid).json"); recent = $recent }
+  $jobs += [pscustomobject]@{ url = "$base/api/erjk/quarterly_expenses/$($q.rid)"; file = (Join-Path $qDir "exp_$($q.rid).json"); recent = $recent }
 }
-foreach ($e in $idx.events) { $jobs += [pscustomobject]@{ url = "$base/api/erjk/event_reports/$($e.rid)"; file = "$Out\ev\ev_$($e.rid).json" } }
-$todo = $jobs | Where-Object { -not (Test-Path $_.file) }
-Write-Host ("aruandeid kokku {0}, alla laadida {1}" -f $jobs.Count, @($todo).Count)
+foreach ($e in $idx.events) {
+  $m = [regex]::Match($e.periodName, '(\d{4})')
+  $recent = $Recent -and $m.Success -and ([int]$m.Groups[1].Value -ge $minYear)
+  $jobs += [pscustomobject]@{ url = "$base/api/erjk/event_reports/$($e.rid)"; file = (Join-Path $eDir "ev_$($e.rid).json"); recent = $recent }
+}
+$todo = @($jobs | Where-Object { $_.recent -or -not (Test-Path $_.file) })
+Write-Host ("aruandeid kokku {0}, alla laadida {1}" -f $jobs.Count, $todo.Count)
 $todo | ForEach-Object -ThrottleLimit 4 -Parallel {
   $j = $_
   for ($t = 0; $t -lt 4; $t++) {
@@ -91,3 +102,4 @@ $todo | ForEach-Object -ThrottleLimit 4 -Parallel {
 $missing = @($jobs | Where-Object { -not (Test-Path $_.file) })
 Write-Host ("valmis; puudu {0}" -f $missing.Count)
 $missing | Select-Object -First 20 | ForEach-Object { Write-Host ("  puudu: " + $_.url) }
+if ($missing.Count -gt 0) { exit 1 }
