@@ -1,10 +1,10 @@
-{"v":1,"fetched":"2026-11-28","since":"2026-11-28","src":"https://ariregister.rik.ee/est/political_party/members/<registrikood>",
+{"v":1,"fetched":"2026-11-29","since":"2026-11-28","src":"https://ariregister.rik.ee/est/political_party/members/<registrikood>",
 "parties":[
-["80053370","Eesti Keskerakond",11629,0],
-["80643657","Eesti Rahvuslased ja Konservatiivid",950,0],
+["80053370","Eesti Keskerakond",11627,0],
+["80643657","Eesti Rahvuslased ja Konservatiivid",949,0],
 ["80589722","Eesti Rahvusliberaalid - Vabaerakond",525,0],
-["80043147","Eesti Reformierakond",8819,0],
-["80060022","Eesti Vasakliit",514,0],
+["80043147","Eesti Reformierakond",8817,0],
+["80060022","Eesti Vasakliit",516,0],
 ["80040344","EKRE - Eesti Konservatiivne Rahvaerakond",8981,0],
 ["80551335","Erakond Eesti 200",535,0],
 ["80223139","Erakond Eestimaa Rohelised",702,0],
@@ -9944,7 +9944,6 @@
 [3,"Rauno Lallo",19740421,20130320,0],
 [0,"Rauno Leuska",19960829,20141104,0],
 [8,"Rauno Pohlak",19790209,20250908,0],
-[1,"Rauno Rahnel",19750929,20240807,0],
 [3,"Rauno Sepp",19810711,20041204,0],
 [9,"Rauno Võrno",19800625,20231030,0],
 [5,"Ravo Liitmaa",19720626,20251117,0],
@@ -13273,5 +13272,5 @@
 [9,"Zurab Kvaratshelia",19571009,20110615,0]
 ],
 "gone":[
-
+[1,"Rauno Rahnel",19750929,20240807,"2026-11-28","2026-11-29"]
 ]}
