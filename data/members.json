@@ -1,15 +1,15 @@
-{"v":1,"fetched":"2026-11-29","since":"2026-11-28","src":"https://ariregister.rik.ee/est/political_party/members/<registrikood>",
+{"v":1,"fetched":"2026-11-30","since":"2026-11-28","src":"https://ariregister.rik.ee/est/political_party/members/<registrikood>",
 "parties":[
 ["80053370","Eesti Keskerakond",11627,0],
 ["80643657","Eesti Rahvuslased ja Konservatiivid",949,0],
 ["80589722","Eesti Rahvusliberaalid - Vabaerakond",525,0],
-["80043147","Eesti Reformierakond",8817,0],
+["80043147","Eesti Reformierakond",8818,0],
 ["80060022","Eesti Vasakliit",516,0],
 ["80040344","EKRE - Eesti Konservatiivne Rahvaerakond",8981,0],
 ["80551335","Erakond Eesti 200",535,0],
 ["80223139","Erakond Eestimaa Rohelised",702,0],
 ["80608655","Erakond Parempoolsed",867,0],
-["80243584","ISAMAA Erakond",7321,0],
+["80243584","ISAMAA Erakond",7320,0],
 ["80626222","KOOS Erakond",719,0],
 ["80052459","Sotsiaaldemokraatlik Erakond",4478,0],
 ["80374223","Rahva Ühtsuse Erakond",382,0]
@@ -2007,6 +2007,7 @@
 [3,"Ave Kalk",19610322,20050721,0],
 [0,"Ave Kalmus",19610911,20130423,0],
 [9,"Ave Kinks",19710321,20060327,0],
+[3,"Ave Kivimaa",19950407,20261130,0],
 [9,"Ave Mattus",19760608,20021128,0],
 [7,"Ave Mets",19800530,20061013,0],
 [1,"Ave Nurmbek",19710913,20240807,0],
@@ -5461,6 +5462,7 @@
 [0,"Kaie Untera",19581024,20020226,0],
 [9,"Kaie Valliste",19671013,20130807,0],
 [11,"Kaie Veissbach",19630426,20021028,0],
+[3,"Kaija Kõiv",19890125,20261130,0],
 [11,"Kaiko Kämara",19630625,19941107,0],
 [11,"Kail Visla",19791014,20110127,0],
 [11,"Kaili Kaasik",19700610,20130509,0],
@@ -6446,7 +6448,6 @@
 [6,"Kunnar Kukk",19841213,20250422,0],
 [1,"Kunnar Liira",19521210,20261021,0],
 [9,"Kunnar Vahtras",19570409,20000203,0],
-[9,"Kuno Erkmann",19580130,20130524,0],
 [3,"Kuno Järv",19520531,20170516,0],
 [3,"Kuno Männik",19510103,19960708,0],
 [3,"Kurmet Kõoleht",19770528,20040527,0],
@@ -9056,6 +9057,7 @@
 [3,"Oleg Tsõganov",19810423,20050311,0],
 [0,"Oleg Tšubarov",19770319,20140520,0],
 [0,"Oleg Vahrin",19741026,20170509,0],
+[3,"Olesja Ojamäe",19730607,20261130,0],
 [0,"Olesja Tandorf",19810224,20230410,0],
 [1,"Olev Aal",19540420,20261021,0],
 [9,"Olev Allik",19611230,20020729,0],
@@ -13272,5 +13274,6 @@
 [9,"Zurab Kvaratshelia",19571009,20110615,0]
 ],
 "gone":[
+[9,"Kuno Erkmann",19580130,20130524,"2026-11-29","2026-11-30"],
 [1,"Rauno Rahnel",19750929,20240807,"2026-11-28","2026-11-29"]
 ]}
