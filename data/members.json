@@ -1,17 +1,17 @@
-{"v":1,"fetched":"2026-11-30","since":"2026-11-28","src":"https://ariregister.rik.ee/est/political_party/members/<registrikood>",
+{"v":1,"fetched":"2026-12-01","since":"2026-11-28","src":"https://ariregister.rik.ee/est/political_party/members/<registrikood>",
 "parties":[
-["80053370","Eesti Keskerakond",11627,0],
+["80053370","Eesti Keskerakond",11625,0],
 ["80643657","Eesti Rahvuslased ja Konservatiivid",949,0],
 ["80589722","Eesti Rahvusliberaalid - Vabaerakond",525,0],
-["80043147","Eesti Reformierakond",8818,0],
+["80043147","Eesti Reformierakond",8817,0],
 ["80060022","Eesti Vasakliit",516,0],
-["80040344","EKRE - Eesti Konservatiivne Rahvaerakond",8981,0],
-["80551335","Erakond Eesti 200",535,0],
+["80040344","EKRE - Eesti Konservatiivne Rahvaerakond",8980,0],
+["80551335","Erakond Eesti 200",534,0],
 ["80223139","Erakond Eestimaa Rohelised",702,0],
 ["80608655","Erakond Parempoolsed",867,0],
 ["80243584","ISAMAA Erakond",7320,0],
 ["80626222","KOOS Erakond",719,0],
-["80052459","Sotsiaaldemokraatlik Erakond",4478,0],
+["80052459","Sotsiaaldemokraatlik Erakond",4477,0],
 ["80374223","Rahva Ühtsuse Erakond",382,0]
 ],
 "m":[
@@ -1754,7 +1754,6 @@
 [0,"Arina Seimar",19480727,19990316,0],
 [7,"Arje Dubrovenski",20010627,20191129,0],
 [0,"Arkadi Zakarljuka",19620327,20010904,0],
-[6,"Arko Okk",19671225,20181119,0],
 [5,"Arlentin Laisaar",19330611,19960305,0],
 [0,"Arli Ratassepp",19551216,20110130,0],
 [11,"Arlika Sillakivi",19800118,20170828,0],
@@ -5588,7 +5587,6 @@
 [9,"Kalev Kaljuste",19780226,20241223,0],
 [3,"Kalev Kallemets",19790418,20190118,0],
 [5,"Kalev Kalmus",19710717,20150310,0],
-[3,"Kalev Karu",19661230,20090802,0],
 [0,"Kalev Kask",19780610,20180419,0],
 [5,"Kalev Kaust",19650510,20190826,0],
 [9,"Kalev Kesamaa",19660207,20130906,0],
@@ -7662,7 +7660,6 @@
 [5,"Margus Keerme",19670112,20160810,0],
 [9,"Margus Kottise",19680829,19980114,0],
 [9,"Margus Kuivits",19710921,20210604,0],
-[5,"Margus Kukk",19590601,20171212,0],
 [5,"Margus Kurvits",19610903,20200302,0],
 [9,"Margus Küttimaa",19740303,20110127,0],
 [5,"Margus Kuusk",19700926,20251218,0],
@@ -10779,7 +10776,6 @@
 [5,"Silvi Poom",19460101,20000420,0],
 [0,"Silvi Särk",19520210,20120925,0],
 [5,"Silvi Sillamaa",19470423,20020424,0],
-[0,"Silvi Tammes",19500707,20110128,0],
 [0,"Silvi Teder",19521202,20160620,0],
 [0,"Silvi Tomingas",19540810,19980324,0],
 [11,"Silvi Veiper",19521203,20110127,0],
@@ -13274,6 +13270,10 @@
 [9,"Zurab Kvaratshelia",19571009,20110615,0]
 ],
 "gone":[
+[6,"Arko Okk",19671225,20181119,"2026-11-30","2026-12-01"],
+[3,"Kalev Karu",19661230,20090802,"2026-11-30","2026-12-01"],
 [9,"Kuno Erkmann",19580130,20130524,"2026-11-29","2026-11-30"],
-[1,"Rauno Rahnel",19750929,20240807,"2026-11-28","2026-11-29"]
+[5,"Margus Kukk",19590601,20171212,"2026-11-30","2026-12-01"],
+[1,"Rauno Rahnel",19750929,20240807,"2026-11-28","2026-11-29"],
+[0,"Silvi Tammes",19500707,20110128,"2026-11-30","2026-12-01"]
 ]}
